@@ -1,0 +1,2196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - Une Longue Histoire de la Matière</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Work+Sans:wght@300;400;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #2c5f7f;
+            --secondary: #e63946;
+            --accent: #f4a261;
+            --success: #06d6a0;
+            --background: #f8f9fa;
+            --text: #2b2d42;
+            --card-bg: #ffffff;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+        
+        body {
+            font-family: 'Work Sans', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            color: var(--text);
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 10px 40px var(--shadow);
+            text-align: center;
+            border-bottom: 4px solid var(--primary);
+        }
+        
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-weight: 900;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .progress-container {
+            background: var(--card-bg);
+            padding: 1.5rem 2.5rem;
+            box-shadow: 0 10px 40px var(--shadow);
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 0.8rem;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transition: width 0.4s ease;
+            border-radius: 10px;
+        }
+        
+        .progress-text {
+            text-align: center;
+            color: #666;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .score-display {
+            background: linear-gradient(135deg, var(--success), #06b38a);
+            color: white;
+            padding: 1.2rem;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+        
+        .quiz-content {
+            background: var(--card-bg);
+            padding: 2.5rem;
+            box-shadow: 0 10px 40px var(--shadow);
+            border-radius: 0 0 20px 20px;
+            min-height: 500px;
+        }
+        
+        .question {
+            margin-bottom: 2rem;
+        }
+        
+        .question-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .question-number {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        
+        .question-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            color: var(--primary);
+            font-weight: 700;
+            line-height: 1.4;
+        }
+        
+        .question-content {
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+        
+        .question-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            margin: 1rem 0;
+            box-shadow: 0 5px 20px var(--shadow);
+        }
+        
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 10px;
+            margin: 1rem 0;
+        }
+        
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .option {
+            background: #f8f9fa;
+            padding: 1.2rem;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+        
+        .option:hover {
+            background: #e9ecef;
+            border-color: var(--primary);
+            transform: translateX(5px);
+        }
+        
+        .option.selected {
+            background: #e3f2fd;
+            border-color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .option.correct {
+            background: #d4edda;
+            border-color: var(--success);
+            font-weight: 600;
+        }
+        
+        .option.incorrect {
+            background: #f8d7da;
+            border-color: var(--secondary);
+        }
+        
+        .input-answer {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: 'Work Sans', sans-serif;
+            transition: all 0.3s ease;
+        }
+        
+        .input-answer:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(44, 95, 127, 0.1);
+        }
+        
+        .input-answer.correct {
+            background: #d4edda;
+            border-color: var(--success);
+            color: #155724;
+            font-weight: 600;
+        }
+        
+        .input-answer.incorrect {
+            background: #f8d7da;
+            border-color: var(--secondary);
+            color: #721c24;
+        }
+        
+        .matching-container {
+            display: grid;
+            gap: 1rem;
+        }
+        
+        .matching-pair {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .matching-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+        }
+        
+        .matching-select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Work Sans', sans-serif;
+        }
+        
+        .sorting-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+        
+        .sorting-item {
+            background: #f8f9fa;
+            padding: 1.2rem;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            cursor: grab;
+            transition: all 0.3s ease;
+        }
+        
+        .sorting-item:active {
+            cursor: grabbing;
+            opacity: 0.7;
+        }
+        
+        .sorting-item.dragging {
+            opacity: 0.5;
+        }
+        
+        .btn-container {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Work Sans', sans-serif;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            flex: 1;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(44, 95, 127, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .feedback {
+            margin-top: 1.5rem;
+            padding: 1.2rem;
+            border-radius: 10px;
+            font-weight: 500;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid var(--success);
+        }
+        
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .final-results {
+            text-align: center;
+            padding: 3rem 2rem;
+        }
+        
+        .final-score {
+            font-size: 4rem;
+            font-family: 'Playfair Display', serif;
+            color: var(--primary);
+            font-weight: 900;
+            margin-bottom: 1rem;
+        }
+        
+        .final-message {
+            font-size: 1.3rem;
+            color: #666;
+            margin-bottom: 2rem;
+        }
+        
+        .flashcard {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 2rem;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.5s ease;
+            transform-style: preserve-3d;
+            position: relative;
+        }
+        
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .flashcard-front,
+        .flashcard-back {
+            backface-visibility: hidden;
+            position: absolute;
+            width: 100%;
+            padding: 2rem;
+        }
+        
+        .flashcard-back {
+            transform: rotateY(180deg);
+        }
+        
+        .homescreen {
+            background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+            padding: 3rem;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .homescreen h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        
+        .slide-content {
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            color: white;
+            padding: 3rem;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .image-clickable-container {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            margin: 2rem 0;
+        }
+        
+        .image-clickable {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px var(--shadow);
+            display: block;
+        }
+        
+        .click-zone {
+            position: absolute;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px dashed transparent;
+        }
+        
+        .click-zone:hover {
+            background: rgba(44, 95, 127, 0.2);
+            border-color: var(--primary);
+        }
+        
+        .click-zone.clicked {
+            background: rgba(6, 214, 160, 0.3);
+            border-color: var(--success);
+            border-style: solid;
+        }
+        
+        .click-zone.correct-shown {
+            background: rgba(6, 214, 160, 0.4);
+            border: 3px solid var(--success);
+            animation: pulse 1s ease-in-out;
+        }
+        
+        .click-zone.incorrect-shown {
+            background: rgba(230, 57, 70, 0.3);
+            border: 3px solid var(--secondary);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-value {
+            font-size: 3rem;
+            font-weight: 900;
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .chart-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin: 2rem 0;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chart-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .chart-label {
+            min-width: 200px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        .chart-bar-bg {
+            flex: 1;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .chart-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), #06b38a);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-weight: 600;
+            transition: width 1s ease;
+        }
+        
+        .chart-bar-fill.incorrect {
+            background: linear-gradient(90deg, var(--secondary), #c92a37);
+        }
+        
+        .detail-list {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin: 2rem 0;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .detail-item {
+            padding: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        
+        .detail-icon.correct {
+            background: #d4edda;
+            color: var(--success);
+        }
+        
+        .detail-icon.incorrect {
+            background: #f8d7da;
+            color: var(--secondary);
+        }
+        
+        .detail-content {
+            flex: 1;
+        }
+        
+        .detail-question {
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 0.3rem;
+        }
+        
+        .detail-type {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .restart-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .restart-btn:hover {
+            transform: scale(1.1) rotate(180deg);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .question-title {
+                font-size: 1.2rem;
+            }
+            
+            .matching-pair {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn-container {
+                flex-direction: column;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-label {
+                min-width: 120px;
+                font-size: 0.9rem;
+            }
+            
+            .restart-btn {
+                bottom: 1rem;
+                right: 1rem;
+                width: 50px;
+                height: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔬 Une Longue Histoire de la Matière</h1>
+            <p>Quiz d'enseignement scientifique - Première</p>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">Question 1 sur 79</div>
+            <div class="score-display" id="scoreDisplay">Score: 0/0 (0%)</div>
+        </div>
+        
+        <div class="quiz-content" id="quizContent"></div>
+    </div>
+    
+    <button class="restart-btn" onclick="restartQuiz()" title="Recommencer le quiz">
+        🔄
+    </button>
+
+    <script>
+        const quizData = [
+            // Flashcards (Chapter 1)
+            {
+                type: 'flashcard',
+                question: 'Atome',
+                answer: "C'est la plus petite partie d'un corps simple pouvant se combiner chimiquement avec un autre. Les atomes sont les constituants élémentaires de toutes les substances solides, liquides ou gazeuses."
+            },
+            {
+                type: 'flashcard',
+                question: 'Bicouche lipidique',
+                answer: 'double couche de lipides, constitutive de la membrane'
+            },
+            {
+                type: 'flashcard',
+                question: 'Cellule',
+                answer: "elle constitue l'unité structurelle et fonctionnelle fondamentale des êtres vivants."
+            },
+            {
+                type: 'flashcard',
+                question: 'Chloroplaste',
+                answer: 'organite présent dans les cellules végétales chlorophylliennes, contenant de la chlorophylle et siège de la photosynthèse.'
+            },
+            {
+                type: 'flashcard',
+                question: 'Elément chimique',
+                answer: "Ensemble des entités (atome, isotope, ion) ayant le même numéro atomique Z (nombre de protons dans leur noyau). Le symbole d'un élément chimique sera donc zX. X étant le symbole de l'élément, sa première lettre est une majuscule et la seconde minuscule."
+            },
+            {
+                type: 'flashcard',
+                question: 'Eucaryote',
+                answer: "Se dit d'une cellule dont les chromosomes sont inclus dans un noyau séparé du cytoplasme par une membrane et dont le cytoplasme comporte des compartiments spécialisés dans certaines fonctions (mitochondrie : respiration ; chloroplaste : photosynthèse...)"
+            },
+            {
+                type: 'flashcard',
+                question: 'Membrane plasmique',
+                answer: "film composé d'une bicouche lipidique contenant des protéines, qui entoure le cytoplasme d'une cellule et la délimite du milieu extra-cellulaire"
+            },
+            {
+                type: 'flashcard',
+                question: 'Microscope électronique',
+                answer: "microscope utilisant un faisceau d'électrons."
+            },
+            {
+                type: 'flashcard',
+                question: 'Mitochondrie',
+                answer: 'organite cytoplasmique siège de la respiration.'
+            },
+            {
+                type: 'flashcard',
+                question: 'Molécule',
+                answer: "Ensemble d'atomes (au moins deux) identiques ou non, unis les uns aux autres par le biais de liaisons chimiques. Ces dernières sont les résultats de la mise en commun d'un certain nombre d'électrons gravitant sur la couche externe des atomes."
+            },
+            {
+                type: 'flashcard',
+                question: 'Molécule minérale',
+                answer: "Molécule ne contenant pas de carbone ou contenant du carbone mais pas d'hydrogène."
+            },
+            {
+                type: 'flashcard',
+                question: 'Molécule organique',
+                answer: "Ensemble d'atomes contenant du carbone lié à de l'hydrogène, parfois à de l'oxygène et à l'azote, à du phosphore, à du soufre, Elle est le plus souvent une molécule biologique produite par les êtres vivants."
+            },
+            {
+                type: 'flashcard',
+                question: 'Noyau atomique',
+                answer: "Désigne la région située au centre d'un atome constituée de protons et de neutrons (les nucléons). La taille du noyau (de l'ordre du femtomètre soit 10-15 mètre) est environ 100 000 fois plus petite que celle de l'atome (10-10 mètre) et concentre quasiment toute sa masse."
+            },
+            {
+                type: 'flashcard',
+                question: 'Organisme',
+                answer: "En biologie et en écologie, c'est un système vivant complexe, organisé. Il est constitué d'une ou plusieurs cellules vivantes. Il est le produit de variations successives au cours de l'évolution."
+            },
+            {
+                type: 'flashcard',
+                question: 'Organite',
+                answer: "compartiments présents dans le cytoplasme d'une cellule eucaryote et assurant une fonction déterminée. Le noyau, les mitochondries, les chloroplastes sont des organites."
+            },
+            {
+                type: 'flashcard',
+                question: 'Procaryote',
+                answer: "cellule dont le chromosome et les plasmides, éléments porteurs de l'information génétique, baignent directement dans le cytoplasme (absence de noyau). Les bactéries sont des procaryotes."
+            },
+            {
+                type: 'homescreen',
+                title: 'Bienvenue dans le dossier spécial Flashcards !',
+                content: `Pour chaque flashcard :
+* répondez dans votre tête
+* retournez la carte
+* indiquez si vous aviez la bonne réponse ou pas.
+Ne donnez pas de réponses en commentaires, merci !`
+            },
+            // Chapter 2 - Entrainement
+            {
+                type: 'fillblanks',
+                question: 'Compléte les trous manquants',
+                text: "Les basaltes et les gabbros sont des roches [[magmatiques]] dont la composition [[chimique]] est très voisine qui sont intimement liés géographiquement puisqu'ils représentent les constituants largement majoritaires de la croûte [[océanique]]. Ces basaltes et ces gabbros se mettent en place au niveau des [[dorsales]] [[océaniques]]. Le magma, qui alimente le rift d'où s'écartent les plaques lithosphériques, cristallise soit en [[profondeur]] pour donner une roche [[plutonique]] grenue – les [[gabbros]] –, soit en [[surface]] où ils s'écoulent et se figent rapidement en une roche volcanique [[microlithique]] – les [[basaltes]]- souvent sous la forme de [[coussinets, coussins, pillow-lavas]].",
+                answers: ['magmatiques', 'chimique', 'océanique', 'dorsales', 'océaniques', 'profondeur', 'plutonique', 'gabbros', 'surface', 'microlithique', 'basaltes', 'coussinets']
+            },
+            {
+                type: 'matching',
+                question: 'Interaction cellule-environnement',
+                pairs: [
+                    { left: 'Cellule', right: "En interaction avec l'environnement" },
+                    { left: 'Échanges cellulaires', right: 'Nécessaires au fonctionnement' },
+                    { left: 'Apport en énergie', right: 'Essentiel pour la cellule' }
+                ]
+            },
+            {
+                type: 'truefalse',
+                question: 'A partir de la lecture du document, quelles sont les affirmations exactes?',
+                options: [
+                    { text: "La GFP est fusionnée à la protéine GLUT par les chercheurs afin de mettre en évidence la position de la GFP dans la cellule humaine.", correct: false },
+                    { text: "La GFP est fusionnée à la protéine GLUT par les chercheurs afin de mettre en évidence la position de la GLUT dans la cellule humaine.", correct: true },
+                    { text: "La GFP est fusionnée à la protéine GLUT par les chercheurs afin de mettre en évidence la position de l'insuline dans la cellule humaine.", correct: false },
+                    { text: "En présence d'insuline, la protéine GLUT se positionne principalement autour du noyau", correct: false },
+                    { text: "En présence d'insuline, la protéine GLUT se positionne principalement au niveau de la membrane plasmique", correct: true },
+                    { text: "La protéine GLUT permet de faire entrer le glucose dans la cellule lorsqu'elle se situe sur la membrane plasmique", correct: true },
+                    { text: "La protéine GFP permet de faire entrer le glucose dans la cellule lorsqu'elle se situe sur la membrane plasmique", correct: false },
+                    { text: "L'insuline est fabriquée par la méduse", correct: false },
+                    { text: "La GFP est naturellement présente chez l'humain", correct: false }
+                ]
+            },
+            {
+                type: 'video',
+                question: 'A quoi est du le changement de couleur chez le caméléon?',
+                videoUrl: 'https://www.youtube.com/embed/8C6EhWIGgCI'
+            },
+            {
+                type: 'sorting',
+                question: 'Classer dans l\'ordre décroissant (du plus grand au plus petit)',
+                imageUrl: 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?w=800',
+                items: [
+                    { text: 'Homme (1,70 m)', order: 0 },
+                    { text: 'Cellule animale (10 µm)', order: 1 },
+                    { text: 'Bactérie (1 µm)', order: 2 },
+                    { text: 'Virus (100 nm)', order: 3 },
+                    { text: 'Molécule d\'eau (0,3 nm)', order: 4 },
+                    { text: 'Atome d\'hydrogène (0,1 nm)', order: 5 },
+                    { text: 'Noyau atomique (10⁻⁵ nm)', order: 6 }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: 'Quelle propriété est généralement associée aux cristaux de quartz?',
+                options: [
+                    { text: 'Ils ont une structure cristalline ordonnée.', correct: true },
+                    { text: 'Ils sont mous et opaques.', correct: false },
+                    { text: "Ils ne conduisent pas l'électricité.", correct: false },
+                    { text: 'Ils sont liquides à température ambiante.', correct: false }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: "Qu'est-ce qu'un cristal selon la définition scientifique?",
+                multiple: true,
+                options: [
+                    { text: "Une substance qui ne possède pas d'organisation structurale.", correct: false },
+                    { text: 'Un gaz qui forme des structures cristallines.', correct: false },
+                    { text: 'Un solide dont les atomes sont organisés selon un motif géométrique régulier et répétitif.', correct: true },
+                    { text: 'Un liquide qui se solidifie en cristaux.', correct: false },
+                    { text: 'Un solide avec une organisation microscopique régulière qui détermine ses propriétés macroscopiques.', correct: true }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: 'Comment la vitesse de refroidissement influence-t-elle la taille des cristaux?',
+                multiple: true,
+                options: [
+                    { text: "La vitesse de refroidissement n'a pas d'effet.", correct: false },
+                    { text: 'Un refroidissement lent empêche la formation de cristaux.', correct: false },
+                    { text: 'Un refroidissement lent favorise la formation de gros cristaux.', correct: true },
+                    { text: 'Un refroidissement rapide empêche la cristallisation.', correct: false },
+                    { text: 'Un refroidissement rapide bloque la formation des cristaux.', correct: true }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: 'Quelle différence principale existe-t-il entre le basalte et le gabbro?',
+                multiple: true,
+                options: [
+                    { text: 'Le basalte est une roche sédimentaire, le gabbro une roche métamorphique.', correct: false },
+                    { text: 'Leur origine géologique est différente.', correct: false },
+                    { text: 'Ils ont la même texture et la même vitesse de refroidissement.', correct: false },
+                    { text: 'Leur composition chimique est totalement différente.', correct: false },
+                    { text: 'Leur texture différente, due à leur vitesse de refroidissement.', correct: true },
+                    { text: 'La présence de verre non cristallisé dans le basalte', correct: false }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: 'Quel cristal est principalement utilisé par les êtres vivants pour la protection?',
+                multiple: true,
+                options: [
+                    { text: "Les cristaux d'oxalate de calcium dans les calculs rénaux.", correct: true },
+                    { text: "Les cristaux de calcite dans les coquilles d'huitre.", correct: true },
+                    { text: 'Les cristaux de quartz dans le cerveau.', correct: false },
+                    { text: 'Les cristaux de sel dans la peau.', correct: false },
+                    { text: 'Les cristaux de silice dans les muscles.', correct: false },
+                    { text: "Les cristaux d'oxalate de calcium dans les feuilles de chlorophytum.", correct: true }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: 'Quel est le rôle principal du noyau dans une cellule?',
+                multiple: true,
+                options: [
+                    { text: "Il produit de l'énergie par respiration.", correct: false },
+                    { text: 'Il contrôle les activités cellulaires.', correct: true },
+                    { text: 'Il stocke les nutriments.', correct: false },
+                    { text: "Il contient l'ADN.", correct: true },
+                    { text: 'Il synthétise les protéines.', correct: false }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: "Quel mécanisme permet à l'eau de traverser une membrane cellulaire?",
+                multiple: true,
+                options: [
+                    { text: 'La fermentation.', correct: false },
+                    { text: 'La synthèse de protéines.', correct: false },
+                    { text: 'La diffusion passive.', correct: true },
+                    { text: "L'osmose.", correct: true },
+                    { text: 'La phagocytose.', correct: false }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: "Quel effet l'éthanol peut-il avoir sur une membrane cellulaire?",
+                multiple: true,
+                options: [
+                    { text: 'Il peut inhiber le fonctionnement des enzymes.', correct: true },
+                    { text: "Il n'a aucun effet.", correct: false },
+                    { text: 'Il augmente la perméabilité de la membrane.', correct: false },
+                    { text: 'Il peut perturber la membrane.', correct: true },
+                    { text: 'Il renforce la structure de la membrane.', correct: false }
+                ]
+            },
+            {
+                type: 'fillblanks',
+                question: "Définition d'un cristal",
+                text: "Un cristal est un solide dont les atomes, ions ou molécules sont organisés selon un [[motif]] géométrique régulier et répétitif.",
+                answers: ['motif']
+            },
+            {
+                type: 'fillblanks',
+                question: 'Différence entre basalte et gabbro',
+                text: 'Le basalte et le gabbro ont la même composition chimique mais des [[structures]] différentes dues à leur mode de refroidissement.',
+                answers: ['structures']
+            },
+            {
+                type: 'fillblanks',
+                question: 'Vitesse de refroidissement du basalte',
+                text: 'Le basalte se forme par un refroidissement [[rapide]] en surface.',
+                answers: ['rapide']
+            },
+            {
+                type: 'fillblanks',
+                question: 'Taille des cristaux et refroidissement',
+                text: 'Plus le refroidissement est lent, plus les cristaux sont [[gros]] car leurs atomes ont [[plus]] de temps pour s\'ordonner en [[maille]] géométrique.',
+                answers: ['gros', 'plus', 'maille']
+            },
+            {
+                type: 'fillblanks',
+                question: 'Découverte des cellules',
+                text: 'Robert Hooke a découvert les cellules dans le [[liège]] en 1665.',
+                answers: ['liège']
+            },
+            {
+                type: 'mcq',
+                question: 'Quel est le rôle principal des globules rouges ?',
+                multiple: true,
+                options: [
+                    { text: "Lier l'oxygène à l'hémoglobine", correct: true },
+                    { text: 'Synthétiser des molécules exogènes', correct: false },
+                    { text: "Produire de l'énergie pour la cellule", correct: false },
+                    { text: "Transporter l'oxygène jusqu'aux cellules", correct: true },
+                    { text: 'Défendre contre les infections', correct: false },
+                    { text: 'colorer le sang en rouge', correct: false }
+                ]
+            },
+            {
+                type: 'fillblanks',
+                question: 'Fonction du noyau cellulaire',
+                text: "Le noyau de la cellule contient l'[[ADN]].",
+                answers: ['ADN']
+            },
+            {
+                type: 'matching',
+                question: 'Différences basalte/gabbro',
+                pairs: [
+                    { left: 'Basalte', right: 'Cristaux microscopiques (microlithes) de plagioclase et de pyroxène et verre' },
+                    { left: 'Gabbro', right: 'Cristaux de plagioclase et de pyroxène visibles à l\'oeil nu (phénocristaux)' },
+                    { left: 'Refroidissement rapide', right: 'Texture microlithique' },
+                    { left: 'Refroidissement lent', right: 'Texture grenue' }
+                ]
+            },
+            {
+                type: 'matching',
+                question: 'Histoire de la théorie cellulaire',
+                pairs: [
+                    { left: 'Robert Hooke', right: 'Découverte des cellules' },
+                    { left: 'Schleiden et Schwann', right: "Toute cellule provient d'une autre cellule" },
+                    { left: 'Pasteur', right: 'Fermentations et micro-organismes' }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: 'Parmi ces molécules, lesquelle sont exogènes ?',
+                multiple: true,
+                options: [
+                    { text: "L'EPO de synthèse", correct: true },
+                    { text: "L'érythropoïétine naturelle", correct: false },
+                    { text: 'Les vitamines naturelles', correct: true },
+                    { text: "L'hémoglobine", correct: false },
+                    { text: "L'alcool", correct: true },
+                    { text: 'le paracétamol', correct: true }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: 'Quelle molécule est utilisée dans le domaine médical mais détournée pour le dopage sportif?',
+                multiple: true,
+                options: [
+                    { text: "L'hémoglobine naturelle", correct: false },
+                    { text: "L'érythropoïétine synthétique", correct: true },
+                    { text: 'La vitamine C naturelle', correct: false },
+                    { text: "L'EPO de synthèse", correct: true },
+                    { text: "L'adrénaline naturelle", correct: false }
+                ]
+            },
+            {
+                type: 'matching',
+                question: "Échelles d'organisation du vivant",
+                pairs: [
+                    { left: 'Molécule', right: "Formée d'atomes" },
+                    { left: 'Organite', right: 'Partie de la cellule' },
+                    { left: 'Organisme', right: 'Ensemble de cellules' }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: 'Que nécessite le fonctionnement cellulaire pour assurer ses activités?',
+                multiple: true,
+                options: [
+                    { text: 'Une isolation totale du milieu extérieur', correct: false },
+                    { text: 'Une production exclusive de molécules endogènes', correct: false },
+                    { text: "Un apport en énergie", correct: true },
+                    { text: "Un échange avec l'environnement", correct: true },
+                    { text: "Une absence d'échanges avec l'environnement", correct: false }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: 'Comment la cellule interagit-elle avec son environnement?',
+                multiple: true,
+                options: [
+                    { text: 'Par de nombreux échanges', correct: true },
+                    { text: "En évitant tout contact avec l'extérieur", correct: false },
+                    { text: 'En ne laissant passer que des molécules endogènes', correct: false },
+                    { text: 'En restant isolée', correct: false },
+                    { text: 'En réalisant des échanges permanents', correct: true }
+                ]
+            },
+            {
+                type: 'matching',
+                question: 'Principaux organites cellulaires',
+                pairs: [
+                    { left: 'Noyau', right: "Contient le patrimoine héréditaire sous forme d'ADN" },
+                    { left: 'Mitochondrie', right: 'Respiration cellulaire, énergie chimique de la cellule' },
+                    { left: 'Chloroplaste', right: 'Photosynthèse' }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: 'Quelles molécules peuvent passer librement à travers la membrane plasmique',
+                multiple: true,
+                options: [
+                    { text: "L'eau", correct: true },
+                    { text: 'Le glucose', correct: false },
+                    { text: "L'oxygène", correct: true },
+                    { text: 'Le dioxyde de carbone', correct: true },
+                    { text: "l'insuline", correct: false }
+                ]
+            },
+            {
+                type: 'matching',
+                question: 'Molécules exogènes et endogènes',
+                pairs: [
+                    { left: 'Molécules exogènes', right: "Substances extérieures à l'organisme" },
+                    { left: 'Molécules endogènes', right: "Produites naturellement dans l'organisme" },
+                    { left: 'EPO de synthèse', right: 'Utilisée dans le domaine médical' }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: 'Quelle est la différence principale entre molécules endogènes et exogènes?',
+                multiple: true,
+                options: [
+                    { text: 'Les molécules exogènes sont toujours bénéfiques', correct: false },
+                    { text: "Les molécules exogènes viennent de l'extérieur", correct: true },
+                    { text: 'Les molécules endogènes ne sont pas naturelles', correct: false },
+                    { text: 'Les deux types de molécules sont identiques', correct: false },
+                    { text: "Les molécules endogènes sont produites par l'organisme", correct: true }
+                ]
+            },
+            {
+                type: 'matching',
+                question: 'Fonctions des globules rouges',
+                pairs: [
+                    { left: 'Globules rouges', right: "Transportent l'oxygène" },
+                    { left: 'Oxygène', right: "Se lie à l'hémoglobine" },
+                    { left: 'Muscles', right: "Reçoivent l'oxygène transporté" }
+                ]
+            },
+            {
+                type: 'matching',
+                question: 'Exemples de molécules exogènes',
+                pairs: [
+                    { left: 'Médicaments', right: 'Molécules exogènes' },
+                    { left: 'Toxines', right: 'Substances extérieures' },
+                    { left: 'Vitamines', right: "Non produites par l'organisme" }
+                ]
+            },
+            {
+                type: 'matching',
+                question: "Utilisation de l'EPO",
+                pairs: [
+                    { left: 'Domaine médical', right: "Utilise l'EPO de synthèse" },
+                    { left: 'Dopage sportif', right: "Usage détourné de l'EPO" },
+                    { left: 'Amélioration des performances', right: "But du dopage avec EPO" }
+                ]
+            },
+            {
+                type: 'matching',
+                question: 'Échanges cellulaires',
+                pairs: [
+                    { left: 'Fonctionnement cellulaire', right: "Nécessite un apport en énergie" },
+                    { left: "Interaction avec l'environnement", right: 'Échanges permanents' },
+                    { left: 'Cellule', right: 'Réalise de nombreux échanges' }
+                ]
+            },
+            {
+                type: 'matching',
+                question: "Transport de l'oxygène",
+                pairs: [
+                    { left: 'Hémoglobine', right: "Fixe l'oxygène" },
+                    { left: 'Oxygène', right: 'Transporté par les globules rouges' },
+                    { left: 'Effort physique', right: "Augmente la demande en oxygène" }
+                ]
+            },
+            {
+                type: 'matching',
+                question: "Effets de l'EPO",
+                pairs: [
+                    { left: "EPO de synthèse", right: 'Améliore les performances physiques' },
+                    { left: 'Usage médical', right: 'Traitement de certaines maladies' },
+                    { left: 'Usage détourné', right: 'Dopage sportif' }
+                ]
+            },
+            {
+                type: 'matching',
+                question: "Rôle de l'hémoglobine",
+                pairs: [
+                    { left: 'Hémoglobine', right: 'Présente dans les globules rouges' },
+                    { left: 'Oxygène', right: "Se fixe sur l'hémoglobine" },
+                    { left: 'Transport sanguin', right: 'Assuré par les globules rouges' }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: "Qu'est-ce qu'une maille cristalline?",
+                multiple: true,
+                options: [
+                    { text: 'Une grande structure de cristal.', correct: false },
+                    { text: 'Une molécule isolée dans un cristal.', correct: false },
+                    { text: 'Une unité répétitive dans un cristal qui contient tous les atomes nécessaires pour la formule chimique.', correct: true },
+                    { text: "L'unité de base qui compose un cristal.", correct: true },
+                    { text: 'La plus petite unité de volume du réseau cristallin qui conserve toutes ses propriétés.', correct: true },
+                    { text: 'Une couche de minéraux dans une roche.', correct: false }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: "Qu'est-ce qu'une molécule exogène?",
+                multiple: true,
+                options: [
+                    { text: "Une substance extérieure à l'organisme", correct: true },
+                    { text: "Une molécule naturellement présente dans l'organisme", correct: false },
+                    { text: "Une substance non produite par l'organisme", correct: true },
+                    { text: 'Une molécule produite uniquement par le corps humain', correct: false },
+                    { text: 'Une molécule qui ne peut pas interagir avec les cellules', correct: false }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: 'Comment définit-on un cristal?',
+                multiple: true,
+                options: [
+                    { text: 'Un minéral avec une structure cristalline.', correct: true },
+                    { text: 'Un gaz avec une structure ordonnée.', correct: false },
+                    { text: 'Une substance synthétique.', correct: false },
+                    { text: 'Un solide avec une structure atomique ordonnée et périodique.', correct: true }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: "Quelle est la différence entre un cristal et un minéral?",
+                multiple: true,
+                options: [
+                    { text: "Un cristal est une version ordonnée d'un minéral.", correct: true },
+                    { text: "Un cristal est une forme spécifique d'un minéral.", correct: true },
+                    { text: 'Un cristal est synthétique.', correct: false },
+                    { text: 'Ils sont identiques.', correct: false },
+                    { text: 'Un minéral peut ne pas avoir de structure cristalline.', correct: true },
+                    { text: 'Un minéral est toujours liquide.', correct: false }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: "Que signifie le terme 'amorphe' dans le contexte des matériaux?",
+                multiple: true,
+                options: [
+                    { text: "Un matériau qui n'a pas de structure définie.", correct: true },
+                    { text: 'Un cristal très ordonné.', correct: false },
+                    { text: 'Un matériau sans structure cristalline ordonnée.', correct: true },
+                    { text: 'Un matériau non cristallisé.', correct: true },
+                    { text: 'Un cristal en formation.', correct: false },
+                    { text: 'Un minéral synthétique.', correct: false }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: "Quelle est la composition d'une maille cristalline?",
+                multiple: true,
+                options: [
+                    { text: "Elle contient suffisamment d'atomes pour correspondre à la formule chimique du minéral.", correct: true },
+                    { text: 'Elle est une structure désordonnée.', correct: false },
+                    { text: 'Elle reflète la formule chimique du minéral.', correct: true },
+                    { text: "Elle est composée d'atomes disposés de manière régulière.", correct: true },
+                    { text: 'Elle est composée uniquement de molécules.', correct: false },
+                    { text: "Elle ne contient pas d'atomes.", correct: false }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: "Quelle est la caractéristique principale d'une roche?",
+                multiple: true,
+                options: [
+                    { text: 'Elle est composée uniquement de verre amorphe.', correct: false },
+                    { text: 'Elle est synthétique.', correct: false },
+                    { text: 'Elle est toujours liquide.', correct: false },
+                    { text: 'Elle est généralement solide.', correct: true },
+                    { text: "Elle est un matériau naturel constitué d'un assemblage de minéraux.", correct: true },
+                    { text: 'Elle est toujours composée de cristaux.', correct: true }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: "Quel est le rôle de la maille cristalline dans un cristal?",
+                multiple: true,
+                options: [
+                    { text: 'Elle détermine la structure et les propriétés du cristal.', correct: true },
+                    { text: 'Elle est responsable de la couleur du cristal.', correct: false },
+                    { text: 'Elle est une couche superficielle.', correct: false },
+                    { text: 'Elle est un composant synthétique.', correct: false },
+                    { text: 'Elle définit la formule chimique du minéral.', correct: true },
+                    { text: "Elle constitue l'unité de base pour la croissance du cristal.", correct: true }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: "Quelle est la différence entre un verre amorphe et un cristal?",
+                multiple: true,
+                options: [
+                    { text: 'Le cristal est non solide.', correct: false },
+                    { text: 'Le verre amorphe est liquide.', correct: false },
+                    { text: 'Le verre amorphe est non cristallisé.', correct: true },
+                    { text: "Le verre amorphe n'a pas de structure atomique ordonnée.", correct: true },
+                    { text: 'Le cristal a une structure atomique ordonnée.', correct: true },
+                    { text: 'Ils ont la même structure.', correct: false }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: "Quelle affirmation est vraie concernant la structure atomique d'un cristal?",
+                multiple: true,
+                options: [
+                    { text: 'Elle est désordonnée.', correct: false },
+                    { text: 'Elle est aléatoire.', correct: false },
+                    { text: 'Elle présente une organisation régulière.', correct: true },
+                    { text: 'Elle est régulière et répétitive.', correct: true },
+                    { text: "Elle est ordonnée et périodique dans les trois directions de l'espace.", correct: true },
+                    { text: 'Elle est variable selon le minéral.', correct: false }
+                ]
+            },
+            {
+                type: 'truefalse',
+                question: 'Quelles affirmations sont vraies?',
+                options: [
+                    { text: 'Les cellules animales ont généralement une taille de 500 µm', correct: false },
+                    { text: 'Un microscope optique tel que celui que l\'on a en salle de TP permet d\'observer des structures jusqu\'à une taille de 0,1 nm', correct: false }
+                ]
+            },
+            {
+                type: 'truefalse',
+                question: 'Quelles affirmations sont vraies sur la théorie cellulaire?',
+                options: [
+                    { text: 'a été immédiatement admise sans contestation par les scientifiques', correct: false },
+                    { text: 'a été contestée au départ par de nombreux scientifiques', correct: true },
+                    { text: 'est désormais admise comme une théorie robuste et fiable', correct: true }
+                ]
+            },
+            {
+                type: 'truefalse',
+                question: 'Parmi les affirmations suivantes, lesquelles sont les grands principes de la théorie cellulaire',
+                options: [
+                    { text: 'Toute cellule provient d\'une autre cellule', correct: true },
+                    { text: 'Tout être vivant est composé d\'au moins une cellule', correct: true },
+                    { text: 'La cellule est la plus petite unité de base des êtres vivants', correct: true }
+                ]
+            },
+            {
+                type: 'matching',
+                question: 'Associez les éléments avec l\'outil d\'observation utilisé',
+                pairs: [
+                    { left: 'Œil nu', right: 'Observation directe' },
+                    { left: 'Microscope optique', right: 'Cellules' },
+                    { left: 'Microscope électronique (MEB)', right: 'Surface en 3D' },
+                    { left: 'Microscope électronique (MET)', right: 'Intérieur des cellules' },
+                    { left: 'Microscope à effet tunnel', right: 'Atomes' }
+                ]
+            },
+            {
+                type: 'homescreen',
+                title: 'Exercices pratiques',
+                content: 'Les prochaines sections contiennent des exercices pour approfondir vos connaissances sur l\'échelle du vivant et les structures cellulaires.'
+            },
+            {
+                type: 'fillblanks',
+                question: 'Complétez le texte',
+                text: 'Certaines roches [[volcaniques]] contiennent du verre, issu de la solidification très [[rapide]] d\'une lave, dans ce cas, les [[cristaux]] n\'ont pas eu le temps de se former.',
+                answers: ['volcaniques', 'rapide', 'cristaux']
+            },
+            {
+                type: 'matching',
+                question: 'Molécules exogènes et effets',
+                pairs: [
+                    { left: 'Éthanol', right: 'Perturbe les membranes' },
+                    { left: 'Monoxyde de carbone', right: 'Se fixe sur l\'hémoglobine' },
+                    { left: 'Vitamine', right: 'Molécule exogène bénéfique' }
+                ]
+            },
+            {
+                type: 'matching',
+                question: 'Structure de la cellule végétale',
+                pairs: [
+                    { left: 'Paroi cellulosique', right: 'Protection et rigidité' },
+                    { left: 'Chloroplaste', right: 'Photosynthèse' },
+                    { left: 'Vacuole', right: 'Stockage et turgescence' }
+                ]
+            },
+            {
+                type: 'homescreen',
+                title: '🔬 Observation au microscope',
+                content: 'Dans les prochaines questions, vous allez identifier des structures cellulaires sur des images microscopiques. Cliquez directement sur l\'image !'
+            },
+            {
+                type: 'findonimage',
+                question: 'Trouvez le noyau de la cellule',
+                imageUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjQwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8IS0tIENlbGx1bGUgMSAtLT4KICA8ZWxsaXBzZSBjeD0iMjAwIiBjeT0iMjAwIiByeD0iMTUwIiByeT0iMTIwIiBmaWxsPSIjZTBmMmY3IiBzdHJva2U9IiMwMDY2OTkiIHN0cm9rZS13aWR0aD0iMyIvPgogIDwhLS0gTm95YXUgMSAtLT4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjQwIiBmaWxsPSIjNjY0NGExIiBvcGFjaXR5PSIwLjgiLz4KICAKICA8IS0tIENlbGx1bGUgMiAtLT4KICA8ZWxsaXBzZSBjeD0iNjAwIiBjeT0iMjAwIiByeD0iMTQwIiByeT0iMTEwIiBmaWxsPSIjZTBmMmY3IiBzdHJva2U9IiMwMDY2OTkiIHN0cm9rZS13aWR0aD0iMyIvPgogIDwhLS0gTm95YXUgMiAtLT4KICA8Y2lyY2xlIGN4PSI2MDAiIGN5PSIyMDAiIHI9IjQ1IiBmaWxsPSIjNjY0NGExIiBvcGFjaXR5PSIwLjgiLz4KICAKICA8dGV4dCB4PSI0MDAiIHk9IjUwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMjQiIGZpbGw9IiMzMzMiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkNsaXF1ZXogc3VyIGxlIG5veWF1IChzcGjDqHJlIHZpb2xldHRlKTwvdGV4dD4KPC9zdmc+',
+                feedback: '',
+                zones: [
+                    { x: 0.25, y: 0.5, r: 0.05, shapeType: 'circle' },
+                    { x: 0.75, y: 0.5, r: 0.056, shapeType: 'circle' }
+                ]
+            },
+            {
+                type: 'truefalse',
+                question: 'Quelles sont les affirmations exactes concernant cette cellule?',
+                imageUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8IS0tIFBhcm9pIC0tPgogIDxyZWN0IHg9IjUwIiB5PSI1MCIgd2lkdGg9IjUwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzg4NjYzMyIgc3Ryb2tlLXdpZHRoPSI4Ii8+CiAgCiAgPCEtLSBNZW1icmFuZSBjeXRvcGxhc21pcXVlIC0tPgogIDxyZWN0IHg9IjcwIiB5PSI3MCIgd2lkdGg9IjQ2MCIgaGVpZ2h0PSIyNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwNjZjYyIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtZGFzaGFycmF5PSI1LDUiLz4KICAKICA8IS0tIEN5dG9wbGFzbWUgKGphdW5lKSAtLT4KICA8cmVjdCB4PSI3MCIgeT0iNzAiIHdpZHRoPSI0NjAiIGhlaWdodD0iMjYwIiBmaWxsPSIjZmZmZjk5IiBvcGFjaXR5PSIwLjciLz4KICAKICA8IS0tIE5veWF1IC0tPgogIDxjaXJjbGUgY3g9IjMwMCIgY3k9IjIwMCIgcj0iNTAiIGZpbGw9IiM2NjQ0YTEiIG9wYWNpdHk9IjAuOCIvPgogIAogIDwhLS0gTMOpZ2VuZGVzIC0tPgogIDx0ZXh0IHg9IjEwIiB5PSIzODAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzMzMyI+VHJhaXQgbWFycm9uOiBwYXJvaSwgVHJhaXQgYmxldTogbWVtYnJhbmUsIEphdW5lOiBjeXRvcGxhc21lPC90ZXh0Pgo8L3N2Zz4=',
+                options: [
+                    { text: 'Le trait bleu représente la membrane cytoplasmique', correct: true },
+                    { text: 'la zone blanche représente le cytoplasme', correct: false },
+                    { text: 'la zone jaune représente le cytoplasme', correct: true },
+                    { text: 'l\'eau peut entrer et sortir en traversant la membrane plasmique', correct: true },
+                    { text: 'la cellule turgescente est gorgée d\'eau', correct: true },
+                    { text: 'il s\'agit d\'une cellule humaine', correct: false },
+                    { text: 'il s\'agit d\'une cellule végétale', correct: true }
+                ]
+            },
+            {
+                type: 'findonimage',
+                question: 'Cliquez sur la cellule dans laquelle l\'eau ENTRE dans le cytoplasme à partir du milieu extra-cellulaire',
+                imageUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjQwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8IS0tIENlbGx1bGUgZW4gdHVyZ2VzY2VuY2UgKGdhdWNoZSkgLS0+CiAgPHJlY3QgeD0iMjAiIHk9IjUwIiB3aWR0aD0iMzUwIiBoZWlnaHQ9IjMwMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjODg2NjMzIiBzdHJva2Utd2lkdGg9IjYiLz4KICA8cmVjdCB4PSIzNSIgeT0iNjUiIHdpZHRoPSIzMjAiIGhlaWdodD0iMjcwIiBmaWxsPSIjZDRlZGRhIiBzdHJva2U9IiMwMDY2Y2MiIHN0cm9rZS13aWR0aD0iMyIvPgogIDx0ZXh0IHg9IjE4NSIgeT0iMjIwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMjQiIGZpbGw9IiMwMDY2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJib2xkIj5UVVJHRVNDRU5DRTwvdGV4dD4KICA8dGV4dCB4PSIxODUiIHk9IjI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE2IiBmaWxsPSIjMDA2NjAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5FYXUgRU5UUkU8L3RleHQ+CiAgPHRleHQgeD0iMTg1IiB5PSIyNzAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzMzMyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+KGdvbmZsw6llKTwvdGV4dD4KICAKICA8IS0tIENlbGx1bGUgZW4gcGxhc21vbHlzZSAoZHJvaXRlKSAtLT4KICA8cmVjdCB4PSI0MzAiIHk9IjUwIiB3aWR0aD0iMzUwIiBoZWlnaHQ9IjMwMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjODg2NjMzIiBzdHJva2Utd2lkdGg9IjYiLz4KICA8cmVjdCB4PSI0NzUiIHk9IjkwIiB3aWR0aD0iMjYwIiBoZWlnaHQ9IjIyMCIgZmlsbD0iI2ZmZTZlNiIgc3Ryb2tlPSIjMDA2NmNjIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8dGV4dCB4PSI2MDUiIHk9IjIyMCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjI0IiBmaWxsPSIjY2MwMDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iYm9sZCI+UExBU01PTFlTRTwvdGV4dD4KICA8dGV4dCB4PSI2MDUiIHk9IjI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE2IiBmaWxsPSIjY2MwMDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5FYXUgU09SVDwvdGV4dD4KICA8dGV4dCB4PSI2MDUiIHk9IjI3MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0IiBmaWxsPSIjMzMzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4ocsOpdHJhY3TDqWUpPC90ZXh0Pgo8L3N2Zz4=',
+                feedback: 'il s\'agit d\'une cellule en turgescence. Le milieu intra-cellulaire est plus concentré que le milieu extra-cellulaire',
+                zones: [
+                    { x: 0.02, y: 0.125, w: 0.44, h: 0.75, shapeType: 'rectangle' }
+                ]
+            },
+            {
+                type: 'findonimage',
+                question: 'Cliquez sur la cellule dans laquelle l\'eau SORT du cytoplasme vers le milieu extra-cellulaire',
+                imageUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjQwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8IS0tIENlbGx1bGUgZW4gdHVyZ2VzY2VuY2UgKGdhdWNoZSkgLS0+CiAgPHJlY3QgeD0iMjAiIHk9IjUwIiB3aWR0aD0iMzUwIiBoZWlnaHQ9IjMwMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjODg2NjMzIiBzdHJva2Utd2lkdGg9IjYiLz4KICA8cmVjdCB4PSIzNSIgeT0iNjUiIHdpZHRoPSIzMjAiIGhlaWdodD0iMjcwIiBmaWxsPSIjZDRlZGRhIiBzdHJva2U9IiMwMDY2Y2MiIHN0cm9rZS13aWR0aD0iMyIvPgogIDx0ZXh0IHg9IjE4NSIgeT0iMjIwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMjQiIGZpbGw9IiMwMDY2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJib2xkIj5UVVJHRVNDRU5DRTwvdGV4dD4KICA8dGV4dCB4PSIxODUiIHk9IjI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE2IiBmaWxsPSIjMDA2NjAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5FYXUgRU5UUkU8L3RleHQ+CiAgPHRleHQgeD0iMTg1IiB5PSIyNzAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzMzMyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+KGdvbmZsw6llKTwvdGV4dD4KICAKICA8IS0tIENlbGx1bGUgZW4gcGxhc21vbHlzZSAoZHJvaXRlKSAtLT4KICA8cmVjdCB4PSI0MzAiIHk9IjUwIiB3aWR0aD0iMzUwIiBoZWlnaHQ9IjMwMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjODg2NjMzIiBzdHJva2Utd2lkdGg9IjYiLz4KICA8cmVjdCB4PSI0NzUiIHk9IjkwIiB3aWR0aD0iMjYwIiBoZWlnaHQ9IjIyMCIgZmlsbD0iI2ZmZTZlNiIgc3Ryb2tlPSIjMDA2NmNjIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8dGV4dCB4PSI2MDUiIHk9IjIyMCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjI0IiBmaWxsPSIjY2MwMDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iYm9sZCI+UExBU01PTFlTRTwvdGV4dD4KICA8dGV4dCB4PSI2MDUiIHk9IjI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE2IiBmaWxsPSIjY2MwMDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5FYXUgU09SVDwvdGV4dD4KICA8dGV4dCB4PSI2MDUiIHk9IjI3MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0IiBmaWxsPSIjMzMzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4ocsOpdHJhY3TDqWUpPC90ZXh0Pgo8L3N2Zz4=',
+                feedback: 'il s\'agit d\'une cellule en plasmolyse. Le milieu extra-cellulaire est plus concentré que le milieu intra-cellulaire',
+                zones: [
+                    { x: 0.54, y: 0.125, w: 0.44, h: 0.75, shapeType: 'rectangle' }
+                ]
+            },
+            {
+                type: 'mcq',
+                question: 'Quelle affirmation est vraie concernant la structure atomique d\'un cristal?',
+                multiple: true,
+                options: [
+                    { text: 'Elle est désordonnée.', correct: false },
+                    { text: 'Elle est aléatoire.', correct: false },
+                    { text: 'Elle présente une organisation régulière.', correct: true },
+                    { text: 'Elle est régulière et répétitive.', correct: true },
+                    { text: "Elle est ordonnée et périodique dans les trois directions de l'espace.", correct: true },
+                    { text: 'Elle est variable selon le minéral.', correct: false }
+                ]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = 0;
+        let userAnswers = [];
+        let questionStats = [];
+
+        function initializeStats() {
+            questionStats = quizData.map((q, i) => ({
+                index: i,
+                type: q.type,
+                question: q.question || q.title || 'Question',
+                correct: null,
+                answered: false
+            }));
+        }
+
+        function restartQuiz() {
+            if (confirm('Voulez-vous vraiment recommencer le quiz ? Votre progression sera perdue.')) {
+                currentQuestion = 0;
+                score = 0;
+                answered = 0;
+                userAnswers = [];
+                initializeStats();
+                renderQuestion();
+            }
+        }
+
+        function renderQuestion() {
+            const question = quizData[currentQuestion];
+            const content = document.getElementById('quizContent');
+            
+            let html = '';
+            
+            if (question.type === 'flashcard') {
+                html = `
+                    <div class="question">
+                        <div class="question-header">
+                            <div class="question-number">${currentQuestion + 1}</div>
+                            <div class="question-title">Carte Mémoire</div>
+                        </div>
+                        <div class="flashcard" id="flashcard" onclick="flipCard()">
+                            <div class="flashcard-front">
+                                <h3>${question.question}</h3>
+                                <p style="margin-top: 1rem; color: #666;">Cliquez pour révéler la réponse</p>
+                            </div>
+                            <div class="flashcard-back">
+                                <p>${question.answer}</p>
+                            </div>
+                        </div>
+                        <div class="btn-container" style="margin-top: 2rem;">
+                            <button class="btn btn-secondary" onclick="recordFlashcard(false)">❌ Je ne savais pas</button>
+                            <button class="btn btn-primary" onclick="recordFlashcard(true)">✓ Je savais</button>
+                        </div>
+                    </div>
+                `;
+            } else if (question.type === 'homescreen') {
+                html = `
+                    <div class="homescreen">
+                        <h2>${question.title}</h2>
+                        <div style="white-space: pre-line; margin-top: 1rem;">${question.content}</div>
+                        <button class="btn btn-primary" style="margin-top: 2rem;" onclick="nextQuestion()">Continuer</button>
+                    </div>
+                `;
+            } else if (question.type === 'slide') {
+                html = `
+                    <div class="slide-content">
+                        <h2>${question.title}</h2>
+                        <div style="white-space: pre-line; margin-top: 1rem; font-size: 1.1rem;">${question.content}</div>
+                        <button class="btn btn-primary" style="margin-top: 2rem; background: white; color: var(--primary);" onclick="nextQuestion()">Continuer</button>
+                    </div>
+                `;
+            } else if (question.type === 'findonimage') {
+                html = `
+                    <div class="question">
+                        <div class="question-header">
+                            <div class="question-number">${currentQuestion + 1}</div>
+                            <div class="question-title">${question.question}</div>
+                        </div>
+                        <p style="color: #666; margin-bottom: 1rem;">👆 Cliquez sur la bonne zone de l'image</p>
+                        <div class="image-clickable-container" id="imageContainer">
+                            <img src="${question.imageUrl}" class="image-clickable" id="clickableImage" />
+                        </div>
+                        <div class="btn-container">
+                            <button class="btn btn-primary" onclick="checkAnswer()" id="validateImageBtn" disabled>Valider</button>
+                        </div>
+                        <div id="feedback"></div>
+                    </div>
+                `;
+            } else if (question.type === 'mcq') {
+                html = `
+                    <div class="question">
+                        <div class="question-header">
+                            <div class="question-number">${currentQuestion + 1}</div>
+                            <div class="question-title">${question.question}</div>
+                        </div>
+                        ${question.multiple ? '<p style="color: #666; margin-bottom: 1rem;">⚠️ Plusieurs réponses possibles</p>' : ''}
+                        <div class="options" id="options">
+                            ${question.options.map((opt, i) => `
+                                <div class="option" data-index="${i}" onclick="selectOption(${i}, ${question.multiple})">
+                                    ${opt.text}
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="btn-container">
+                            <button class="btn btn-primary" onclick="checkAnswer()">Valider</button>
+                        </div>
+                        <div id="feedback"></div>
+                    </div>
+                `;
+            } else if (question.type === 'truefalse') {
+                html = `
+                    <div class="question">
+                        <div class="question-header">
+                            <div class="question-number">${currentQuestion + 1}</div>
+                            <div class="question-title">${question.question}</div>
+                        </div>
+                        ${question.imageUrl ? `<img src="${question.imageUrl}" class="question-image" alt="Image de la question" />` : ''}
+                        <p style="color: #666; margin-bottom: 1rem;">⚠️ Sélectionnez toutes les affirmations vraies</p>
+                        <div class="options" id="options">
+                            ${question.options.map((opt, i) => `
+                                <div class="option" data-index="${i}" onclick="selectOption(${i}, true)">
+                                    ${opt.text}
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="btn-container">
+                            <button class="btn btn-primary" onclick="checkAnswer()">Valider</button>
+                        </div>
+                        <div id="feedback"></div>
+                    </div>
+                `;
+            } else if (question.type === 'fillblanks') {
+                const parts = question.text.split(/\[\[|\]\]/);
+                let fillHtml = '';
+                let inputIndex = 0;
+                
+                for (let i = 0; i < parts.length; i++) {
+                    if (i % 2 === 0) {
+                        fillHtml += parts[i];
+                    } else {
+                        fillHtml += `<input type="text" class="input-answer" data-index="${inputIndex}" placeholder="..." style="display: inline-block; width: 150px; margin: 0 5px;">`;
+                        inputIndex++;
+                    }
+                }
+                
+                html = `
+                    <div class="question">
+                        <div class="question-header">
+                            <div class="question-number">${currentQuestion + 1}</div>
+                            <div class="question-title">${question.question}</div>
+                        </div>
+                        <div class="question-content">
+                            ${fillHtml}
+                        </div>
+                        <div class="btn-container">
+                            <button class="btn btn-primary" onclick="checkAnswer()">Valider</button>
+                        </div>
+                        <div id="feedback"></div>
+                    </div>
+                `;
+            } else if (question.type === 'matching') {
+                html = `
+                    <div class="question">
+                        <div class="question-header">
+                            <div class="question-number">${currentQuestion + 1}</div>
+                            <div class="question-title">${question.question}</div>
+                        </div>
+                        <div class="matching-container">
+                            ${question.pairs.map((pair, i) => `
+                                <div class="matching-pair">
+                                    <div class="matching-item">${pair.left}</div>
+                                    <span>→</span>
+                                    <select class="matching-select" data-index="${i}">
+                                        <option value="">Choisir...</option>
+                                        ${question.pairs.map((p, j) => `
+                                            <option value="${j}">${p.right}</option>
+                                        `).join('')}
+                                    </select>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="btn-container">
+                            <button class="btn btn-primary" onclick="checkAnswer()">Valider</button>
+                        </div>
+                        <div id="feedback"></div>
+                    </div>
+                `;
+            } else if (question.type === 'video') {
+                html = `
+                    <div class="question">
+                        <div class="question-header">
+                            <div class="question-number">${currentQuestion + 1}</div>
+                            <div class="question-title">${question.question}</div>
+                        </div>
+                        <div class="video-container">
+                            <iframe src="${question.videoUrl}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                        <button class="btn btn-primary" style="margin-top: 2rem;" onclick="nextQuestion()">Question suivante</button>
+                    </div>
+                `;
+            } else if (question.type === 'sorting') {
+                // Shuffle items for sorting question
+                const shuffled = [...question.items].sort(() => Math.random() - 0.5);
+                html = `
+                    <div class="question">
+                        <div class="question-header">
+                            <div class="question-number">${currentQuestion + 1}</div>
+                            <div class="question-title">${question.question}</div>
+                        </div>
+                        ${question.imageUrl ? `<img src="${question.imageUrl}" class="question-image" alt="Échelle du vivant" />` : ''}
+                        <p style="color: #666; margin-bottom: 1rem;">🔄 Glissez-déposez les éléments pour les ordonner</p>
+                        <div class="sorting-container" id="sortingContainer">
+                            ${shuffled.map((item, i) => `
+                                <div class="sorting-item" draggable="true" data-order="${item.order}" data-index="${i}">
+                                    ${item.text}
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="btn-container">
+                            <button class="btn btn-primary" onclick="checkAnswer()">Valider</button>
+                        </div>
+                        <div id="feedback"></div>
+                    </div>
+                `;
+            }
+            
+            content.innerHTML = html;
+            
+            // Add drag and drop listeners for sorting questions
+            if (question.type === 'sorting') {
+                const items = document.querySelectorAll('.sorting-item');
+                items.forEach(item => {
+                    item.addEventListener('dragstart', handleDragStart);
+                    item.addEventListener('dragover', handleDragOver);
+                    item.addEventListener('drop', handleDrop);
+                    item.addEventListener('dragend', handleDragEnd);
+                });
+            }
+            
+            // Setup clickable zones for FindOnImage questions
+            if (question.type === 'findonimage') {
+                const img = document.getElementById('clickableImage');
+                const container = document.getElementById('imageContainer');
+                
+                // Wait for image to load to get dimensions
+                img.onload = function() {
+                    const imgWidth = img.offsetWidth;
+                    const imgHeight = img.offsetHeight;
+                    
+                    question.zones.forEach((zone, index) => {
+                        const zoneDiv = document.createElement('div');
+                        zoneDiv.className = 'click-zone';
+                        zoneDiv.dataset.zoneIndex = index;
+                        
+                        if (zone.shapeType === 'circle') {
+                            const centerX = zone.x * imgWidth;
+                            const centerY = zone.y * imgHeight;
+                            const radius = zone.r * imgWidth;
+                            
+                            zoneDiv.style.left = (centerX - radius) + 'px';
+                            zoneDiv.style.top = (centerY - radius) + 'px';
+                            zoneDiv.style.width = (radius * 2) + 'px';
+                            zoneDiv.style.height = (radius * 2) + 'px';
+                            zoneDiv.style.borderRadius = '50%';
+                        } else if (zone.shapeType === 'rectangle') {
+                            zoneDiv.style.left = (zone.x * imgWidth) + 'px';
+                            zoneDiv.style.top = (zone.y * imgHeight) + 'px';
+                            zoneDiv.style.width = (zone.w * imgWidth) + 'px';
+                            zoneDiv.style.height = (zone.h * imgHeight) + 'px';
+                        }
+                        
+                        zoneDiv.onclick = function() {
+                            // Remove previous selections
+                            document.querySelectorAll('.click-zone').forEach(z => z.classList.remove('clicked'));
+                            // Mark this zone as clicked
+                            this.classList.add('clicked');
+                            // Enable validate button
+                            document.getElementById('validateImageBtn').disabled = false;
+                            // Store the clicked zone
+                            window.clickedZoneIndex = index;
+                        };
+                        
+                        container.appendChild(zoneDiv);
+                    });
+                };
+                
+                // Trigger load if already cached
+                if (img.complete) {
+                    img.onload();
+                }
+            }
+            
+            updateProgress();
+        }
+
+        let draggedElement = null;
+
+        function handleDragStart(e) {
+            draggedElement = this;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragOver(e) {
+            if (e.preventDefault) {
+                e.preventDefault();
+            }
+            e.dataTransfer.dropEffect = 'move';
+            return false;
+        }
+
+        function handleDrop(e) {
+            if (e.stopPropagation) {
+                e.stopPropagation();
+            }
+            
+            if (draggedElement !== this) {
+                const container = document.getElementById('sortingContainer');
+                const allItems = [...container.children];
+                const draggedIndex = allItems.indexOf(draggedElement);
+                const targetIndex = allItems.indexOf(this);
+                
+                if (draggedIndex < targetIndex) {
+                    this.parentNode.insertBefore(draggedElement, this.nextSibling);
+                } else {
+                    this.parentNode.insertBefore(draggedElement, this);
+                }
+            }
+            
+            return false;
+        }
+
+        function handleDragEnd(e) {
+            this.classList.remove('dragging');
+        }
+
+        function flipCard() {
+            document.getElementById('flashcard').classList.toggle('flipped');
+        }
+
+        function recordFlashcard(correct) {
+            userAnswers[currentQuestion] = correct;
+            questionStats[currentQuestion].correct = correct;
+            questionStats[currentQuestion].answered = true;
+            if (correct) score++;
+            answered++;
+            nextQuestion();
+        }
+
+        function selectOption(index, multiple) {
+            const option = document.querySelector(`[data-index="${index}"]`);
+            
+            if (multiple) {
+                option.classList.toggle('selected');
+            } else {
+                document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+            }
+        }
+
+        function checkAnswer() {
+            const question = quizData[currentQuestion];
+            let isCorrect = false;
+            let feedbackHtml = '';
+            
+            if (question.type === 'mcq' || question.type === 'truefalse') {
+                const selected = Array.from(document.querySelectorAll('.option.selected')).map(opt => 
+                    parseInt(opt.getAttribute('data-index'))
+                );
+                
+                // Check if at least one option is selected
+                if (selected.length === 0) {
+                    feedbackHtml = `<div class="feedback incorrect">
+                        ⚠️ Vous devez sélectionner au moins une réponse !
+                    </div>`;
+                    document.getElementById('feedback').innerHTML = feedbackHtml;
+                    return; // Don't proceed with validation
+                }
+                
+                const correct = question.options
+                    .map((opt, i) => opt.correct ? i : -1)
+                    .filter(i => i !== -1);
+                
+                isCorrect = selected.length === correct.length && 
+                           selected.every(s => correct.includes(s));
+                
+                question.options.forEach((opt, i) => {
+                    const optElement = document.querySelector(`[data-index="${i}"]`);
+                    if (opt.correct) {
+                        optElement.classList.add('correct');
+                    } else if (selected.includes(i)) {
+                        optElement.classList.add('incorrect');
+                    }
+                });
+                
+                feedbackHtml = `<div class="feedback ${isCorrect ? 'correct' : 'incorrect'}">
+                    ${isCorrect ? '✓ Correct !' : '✗ Incorrect. Les bonnes réponses sont surlignées en vert.'}
+                </div>`;
+                
+            } else if (question.type === 'fillblanks') {
+                const inputs = document.querySelectorAll('.input-answer');
+                const userAnswersText = Array.from(inputs).map(input => input.value.trim().toLowerCase());
+                const correctAnswers = question.answers.map(a => a.toLowerCase());
+                
+                let allCorrect = true;
+                let correctCount = 0;
+                
+                inputs.forEach((input, i) => {
+                    const userAnswer = userAnswersText[i];
+                    const possibleAnswers = correctAnswers[i].split(',').map(a => a.trim());
+                    const isInputCorrect = possibleAnswers.some(possible => userAnswer === possible);
+                    
+                    if (isInputCorrect) {
+                        input.classList.add('correct');
+                        input.classList.remove('incorrect');
+                        correctCount++;
+                    } else {
+                        input.classList.add('incorrect');
+                        input.classList.remove('correct');
+                        // Show the correct answer in the input field
+                        input.value = question.answers[i].split(',')[0].trim();
+                        allCorrect = false;
+                        // After a brief moment, change it to green
+                        setTimeout(() => {
+                            input.classList.remove('incorrect');
+                            input.classList.add('correct');
+                        }, 1000);
+                    }
+                    input.disabled = true;
+                });
+                
+                isCorrect = allCorrect;
+                
+                feedbackHtml = `<div class="feedback ${isCorrect ? 'correct' : 'incorrect'}">
+                    ${isCorrect ? '✓ Toutes les réponses sont correctes !' : `✗ ${correctCount}/${inputs.length} réponses correctes. Les bonnes réponses s'affichent maintenant en vert.`}
+                </div>`;
+                
+            } else if (question.type === 'matching') {
+                const selects = document.querySelectorAll('.matching-select');
+                const userMatches = Array.from(selects).map(select => parseInt(select.value));
+                
+                let allCorrect = true;
+                let correctCount = 0;
+                
+                selects.forEach((select, i) => {
+                    const userAnswer = parseInt(select.value);
+                    const correctAnswer = i;
+                    
+                    if (userAnswer === correctAnswer) {
+                        select.style.backgroundColor = '#d4edda';
+                        select.style.borderColor = 'var(--success)';
+                        select.style.color = '#155724';
+                        select.style.fontWeight = '600';
+                        correctCount++;
+                    } else {
+                        // First show in red
+                        select.style.backgroundColor = '#f8d7da';
+                        select.style.borderColor = 'var(--secondary)';
+                        select.style.color = '#721c24';
+                        
+                        // After 1 second, change to correct answer and make it green
+                        setTimeout(() => {
+                            select.value = correctAnswer;
+                            select.style.backgroundColor = '#d4edda';
+                            select.style.borderColor = 'var(--success)';
+                            select.style.color = '#155724';
+                            select.style.fontWeight = '600';
+                        }, 1000);
+                        
+                        allCorrect = false;
+                    }
+                    select.disabled = true;
+                });
+                
+                isCorrect = allCorrect;
+                
+                feedbackHtml = `<div class="feedback ${isCorrect ? 'correct' : 'incorrect'}">
+                    ${isCorrect ? '✓ Toutes les associations sont correctes !' : `✗ ${correctCount}/${selects.length} associations correctes. Les bonnes réponses s'affichent maintenant en vert.`}
+                </div>`;
+            } else if (question.type === 'sorting') {
+                const items = document.querySelectorAll('.sorting-item');
+                const userOrder = Array.from(items).map(item => parseInt(item.getAttribute('data-order')));
+                const correctOrder = [...Array(question.items.length).keys()]; // [0, 1, 2, 3, ...]
+                
+                isCorrect = JSON.stringify(userOrder) === JSON.stringify(correctOrder);
+                
+                if (!isCorrect) {
+                    // First, color code the items
+                    items.forEach((item, i) => {
+                        const expectedOrder = i;
+                        const actualOrder = parseInt(item.getAttribute('data-order'));
+                        
+                        item.classList.add('option');
+                        if (actualOrder === expectedOrder) {
+                            item.classList.add('correct');
+                        } else {
+                            item.classList.add('incorrect');
+                        }
+                        item.draggable = false;
+                    });
+                    
+                    // After 1.5 seconds, reorder to show correct order
+                    setTimeout(() => {
+                        const container = document.getElementById('sortingContainer');
+                        const sortedItems = Array.from(items).sort((a, b) => {
+                            return parseInt(a.getAttribute('data-order')) - parseInt(b.getAttribute('data-order'));
+                        });
+                        
+                        // Clear and re-append in correct order
+                        container.innerHTML = '';
+                        sortedItems.forEach(item => {
+                            item.classList.remove('incorrect');
+                            item.classList.add('correct');
+                            container.appendChild(item);
+                        });
+                    }, 1500);
+                } else {
+                    // All correct from the start
+                    items.forEach(item => {
+                        item.classList.add('option');
+                        item.classList.add('correct');
+                        item.draggable = false;
+                    });
+                }
+                
+                feedbackHtml = `<div class="feedback ${isCorrect ? 'correct' : 'incorrect'}">
+                    ${isCorrect ? '✓ L\'ordre est parfait !' : '✗ L\'ordre n\'est pas correct. Les éléments se réorganisent automatiquement dans le bon ordre...'}
+                </div>`;
+            } else if (question.type === 'findonimage') {
+                // For FindOnImage, any zone click is correct (multiple valid zones)
+                const clickedIndex = window.clickedZoneIndex;
+                
+                if (clickedIndex === undefined) {
+                    feedbackHtml = `<div class="feedback incorrect">
+                        ⚠️ Vous devez cliquer sur une zone de l'image !
+                    </div>`;
+                    document.getElementById('feedback').innerHTML = feedbackHtml;
+                    return;
+                }
+                
+                // All zones are correct in FindOnImage questions
+                isCorrect = true;
+                
+                // Show all correct zones
+                const zones = document.querySelectorAll('.click-zone');
+                zones.forEach((zone, i) => {
+                    if (i === clickedIndex) {
+                        zone.classList.remove('clicked');
+                        zone.classList.add('correct-shown');
+                    } else {
+                        zone.classList.add('correct-shown');
+                        zone.style.opacity = '0.6';
+                    }
+                    zone.onclick = null; // Disable further clicks
+                });
+                
+                feedbackHtml = `<div class="feedback correct">
+                    ✓ Correct ! ${question.feedback ? question.feedback : 'Vous avez identifié la bonne zone.'}
+                </div>`;
+            }
+            
+            if (isCorrect) score++;
+            answered++;
+            userAnswers[currentQuestion] = isCorrect;
+            questionStats[currentQuestion].correct = isCorrect;
+            questionStats[currentQuestion].answered = true;
+            
+            document.getElementById('feedback').innerHTML = feedbackHtml;
+            
+            // Disable the validate button and show next button
+            const btnContainer = document.querySelector('.btn-container');
+            btnContainer.innerHTML = '<button class="btn btn-primary" onclick="nextQuestion()">Question suivante →</button>';
+        }
+
+        function skipQuestion() {
+            questionStats[currentQuestion].answered = true;
+            questionStats[currentQuestion].correct = null;
+            answered++;
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            
+            // Mark homescreen and video questions as viewed automatically
+            if (currentQuestion - 1 >= 0) {
+                const prevQuestion = quizData[currentQuestion - 1];
+                if ((prevQuestion.type === 'homescreen' || prevQuestion.type === 'video') && 
+                    !questionStats[currentQuestion - 1].answered) {
+                    questionStats[currentQuestion - 1].answered = true;
+                    questionStats[currentQuestion - 1].correct = null;
+                }
+            }
+            
+            if (currentQuestion >= quizData.length) {
+                showResults();
+            } else {
+                renderQuestion();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / quizData.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `Question ${currentQuestion + 1} sur ${quizData.length}`;
+            
+            const percentage = answered > 0 ? Math.round((score / answered) * 100) : 0;
+            document.getElementById('scoreDisplay').textContent = `Score: ${score}/${answered} (${percentage}%)`;
+        }
+
+        function showResults() {
+            const percentage = Math.round((score / quizData.length) * 100);
+            let message = '';
+            
+            if (percentage >= 90) {
+                message = 'Excellent travail ! 🎉';
+            } else if (percentage >= 70) {
+                message = 'Très bien ! 👏';
+            } else if (percentage >= 50) {
+                message = 'Pas mal, mais vous pouvez mieux faire ! 💪';
+            } else {
+                message = 'Continuez vos efforts ! 📚';
+            }
+            
+            // Calculate statistics by question type
+            const typeStats = {};
+            questionStats.forEach(stat => {
+                if (!typeStats[stat.type]) {
+                    typeStats[stat.type] = { total: 0, correct: 0 };
+                }
+                typeStats[stat.type].total++;
+                if (stat.correct === true) {
+                    typeStats[stat.type].correct++;
+                }
+            });
+            
+            const typeNames = {
+                'flashcard': 'Cartes mémoire',
+                'mcq': 'QCM',
+                'truefalse': 'Vrai/Faux',
+                'fillblanks': 'Textes à trous',
+                'matching': 'Associations',
+                'homescreen': 'Écrans d\'accueil',
+                'video': 'Vidéos'
+            };
+            
+            let typeStatsHtml = '';
+            for (const [type, stats] of Object.entries(typeStats)) {
+                const typePercentage = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
+                typeStatsHtml += `
+                    <div class="chart-bar">
+                        <div class="chart-label">${typeNames[type] || type}</div>
+                        <div class="chart-bar-bg">
+                            <div class="chart-bar-fill ${stats.correct === stats.total ? '' : 'incorrect'}" 
+                                 style="width: ${typePercentage}%">
+                                ${stats.correct}/${stats.total}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Detailed question list
+            let detailsHtml = '';
+            questionStats.forEach((stat, i) => {
+                if (stat.type !== 'homescreen' && stat.type !== 'video') {
+                    const icon = stat.correct === true ? '✓' : 
+                                 stat.correct === false ? '✗' : '—';
+                    const iconClass = stat.correct === true ? 'correct' : 
+                                     stat.correct === false ? 'incorrect' : '';
+                    
+                    detailsHtml += `
+                        <div class="detail-item">
+                            <div class="detail-icon ${iconClass}">
+                                ${icon}
+                            </div>
+                            <div class="detail-content">
+                                <div class="detail-question">
+                                    Question ${i + 1}: ${stat.question.substring(0, 60)}${stat.question.length > 60 ? '...' : ''}
+                                </div>
+                                <div class="detail-type">
+                                    Type: ${typeNames[stat.type] || stat.type}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            
+            document.getElementById('quizContent').innerHTML = `
+                <div class="final-results">
+                    <div class="final-score">${percentage}%</div>
+                    <div class="final-message">${message}</div>
+                    <p style="font-size: 1.2rem; color: #666; margin-bottom: 2rem;">
+                        Vous avez répondu correctement à ${score} questions sur ${quizData.length}
+                    </p>
+                    
+                    <div class="stats-container">
+                        <div class="stat-card">
+                            <div class="stat-value">${score}</div>
+                            <div class="stat-label">Réponses correctes</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${quizData.length - score}</div>
+                            <div class="stat-label">Réponses incorrectes</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${percentage}%</div>
+                            <div class="stat-label">Taux de réussite</div>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <h3 style="margin-bottom: 1.5rem; color: var(--primary); font-family: 'Playfair Display', serif;">
+                            📊 Statistiques par type de question
+                        </h3>
+                        ${typeStatsHtml}
+                    </div>
+                    
+                    <div class="detail-list">
+                        <h3 style="margin-bottom: 1.5rem; color: var(--primary); font-family: 'Playfair Display', serif;">
+                            📋 Détail des questions
+                        </h3>
+                        ${detailsHtml}
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="restartQuiz()">
+                            🔄 Recommencer le quiz
+                        </button>
+                        <button class="btn btn-outline" onclick="window.print()">
+                            🖨️ Imprimer les résultats
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('progressFill').style.width = '100%';
+            document.getElementById('progressText').textContent = 'Quiz terminé !';
+        }
+
+        // Initialisation
+        initializeStats();
+        renderQuestion();
+    </script>
+</body>
+</html>
